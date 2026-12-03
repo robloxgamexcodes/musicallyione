@@ -124,10 +124,7 @@ const footerColumns = [
       <!-- Copyright -->
       <div class="flex flex-col items-center gap-4 md:flex-row md:gap-6">
 
-        <p>
-          &copy; {currentYear}
-          <span set:html={t('footer.copyright')} />
-        </p>
+        <p> &copy; {currentYear}<span set:html={t('footer.copyright')} /></p>
 
         <!-- Language navigation -->
         <nav aria-label={t('footer.languages')}>
@@ -143,8 +140,7 @@ const footerColumns = [
                     'transition-colors hover:text-[var(--text-primary)]',
                     locale === lang && 'font-semibold text-[var(--text-primary)]',
                   ]}
-                  aria-current={locale === lang ? 'page' : undefined}
-                >
+                  aria-current={locale === lang ? 'page' : undefined}>
                   {languages[locale]}
                 </a>
               </li>
