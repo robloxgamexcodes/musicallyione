@@ -63,7 +63,7 @@ const badges: Badge[] = [
 // Two identical groups => seamless -50% loop
 const groups = [false, true]; // second group is the hidden duplicate
 
-// Keep scroll speed constant no matter how many badges there are
+// Keep scroll speed roughly constant no matter how many badges there are
 const duration = `${badges.length * 3}s`;
 ---
 
@@ -117,6 +117,14 @@ const duration = `${badges.length * 3}s`;
   </div>
 </div>
 
+<!-- Keyframes are global so Astro's style scoping can never break the animation name -->
+<style is:global>
+  @keyframes badge-scroll {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50%, 0, 0); }
+  }
+</style>
+
 <style>
   .badge-carousel {
     display: block;
@@ -132,7 +140,7 @@ const duration = `${badges.length * 3}s`;
     flex-wrap: nowrap;
     width: max-content;
     max-width: none;
-    animation: badge-scroll var(--badge-duration, 60s) linear infinite !important;
+    animation: badge-scroll var(--badge-duration, 100s) linear infinite !important;
     animation-play-state: running;
     transform: translate3d(0, 0, 0);
     will-change: transform;
@@ -176,12 +184,7 @@ const duration = `${badges.length * 3}s`;
     object-fit: contain;
   }
 
-  @keyframes badge-scroll {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(-50%, 0, 0); }
-  }
-
-  /* Pause while the visitor interacts */
+  /* Pause only while the visitor interacts with the carousel */
   .badge-carousel:hover .badge-carousel-track,
   .badge-carousel:focus-within .badge-carousel-track {
     animation-play-state: paused !important;
@@ -192,25 +195,14 @@ const duration = `${badges.length * 3}s`;
       gap: 24px;
       padding-right: 24px;
     }
+
     .badge-carousel-group img {
       width: 110px;
       height: 34px;
     }
-    .badge-carousel-track {
-      animation-duration: calc(var(--badge-duration, 60s) * 0.85) !important;
-    }
-  }
 
-  /* Respect reduced-motion: stop animating, allow manual scrolling, hide the clone */
-  @media (prefers-reduced-motion: reduce) {
-    .badge-carousel {
-      overflow-x: auto;
-    }
     .badge-carousel-track {
-      animation: none !important;
-    }
-    .badge-carousel-group[aria-hidden='true'] {
-      display: none;
+      animation-duration: calc(var(--badge-duration, 100s) * 0.85) !important;
     }
   }
 </style>
