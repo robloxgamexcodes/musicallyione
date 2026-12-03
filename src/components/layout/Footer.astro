@@ -1,208 +1,175 @@
 ---
 /**
- * DirectoryBadges.astro
- * Infinite right-to-left carousel of directory badges.
- * To add a badge, add one entry to the `badges` array below.
+ * Footer.astro
+ * Responsive localized footer with directory badge carousel
+ * (see DirectoryBadges.astro) and language navigation.
  */
 
-interface Badge {
-  name: string;
-  href: string;
-  src: string;
-  alt: string;
-  width?: number;
-  height?: number;
-  rel?: string;
-  title?: string;
-  autoWidth?: boolean; // height fixed at 36px, width auto
-}
+import {
+  getLangFromUrl,
+  useTranslations,
+  getLocalizedPath,
+  getAlternateLocales,
+} from '../../i18n/utils';
 
-interface Props {
-  title?: string;
-  ariaLabel?: string;
-}
+import { languages } from '../../i18n/ui';
+import { legalLabels } from '../../i18n/legal-extra';
+import { getIntentLabels } from '../../i18n/intent-pages';
+import DirectoryBadges from './DirectoryBadges.astro';
 
-const { title = 'Featured on', ariaLabel = 'MusicallyDown directory listings' } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const currentYear = new Date().getFullYear();
 
-const badges: Badge[] = [
-  { name: 'CircleSaaS', href: 'https://circlesaasboard.com/startup/musicaldown-a1402d', src: 'https://circlesaasboard.com/badge.svg', alt: 'MusicallyDown featured on CircleSaaS' },
-  { name: 'Forg', href: 'https://forg.to/projects/musicallydown-7d626823', src: 'https://forg.to/api/badges/shipped/musicallydown-7d626823?theme=dark&shape=rounded', alt: 'MusicallyDown shipped on Forg' },
-  { name: 'Toolfame', href: 'https://toolfame.com/item/musicaldown', src: 'https://toolfame.com/badge-light.svg', alt: 'MusicallyDown featured on Toolfame' },
-  { name: 'Fazier', href: 'https://fazier.com/launches/musicaldown.se', src: 'https://fazier.com/api/v1/public/badges/launch_badges.svg?badge_type=featured&theme=light', alt: 'MusicallyDown featured on Fazier' },
-  { name: 'Aidirs', href: 'https://aidirs.best/item/musical-down', src: 'https://aidirs.best/light.svg', alt: 'MusicallyDown - TikTok Video Downloader | Aidirs' },
-  { name: 'Backlink Dirs', href: 'https://backlinkdirs.com/item/musicaldown', src: 'https://backlinkdirs.com/badges/badge-listed-dark.svg', alt: 'MusicallyDown listed on Backlink Dirs' },
-  { name: 'Findly', href: 'https://findly.tools/musicaldown-tiktok-downloader?utm_source=musicaldown-tiktok-downloader', src: 'https://findly.tools/badges/findly-tools-badge-light.svg', alt: 'Featured on Findly.tools' },
-  { name: 'Dofollow.Tools', href: 'https://dofollow.tools', src: 'https://dofollow.tools/badge/badge_light.svg', alt: 'Featured on Dofollow.Tools' },
-  { name: 'Super Launch', href: 'https://super-launch.app', src: 'https://super-launch.app/badge/badge_light.svg', alt: 'Featured on Super Launch' },
-  { name: 'Gets.Tools', href: 'https://gets.tools', src: 'https://gets.tools/badge/badge_light.svg', alt: 'Featured on Gets.Tools' },
-  { name: 'DeepLaunch', href: 'https://deeplaunch.io', src: 'https://deeplaunch.io/badge/badge_light.svg', alt: 'Featured on DeepLaunch.io' },
-  { name: 'SuperLaunch List', href: 'https://superlaunchlist.com?ref=https%3A%2F%2Fmusicaldown.se%2F', src: 'https://superlaunchlist.com/badge.svg', alt: 'Featured on SuperLaunch List' },
-  { name: 'SuperLaunch AI', href: 'https://superlaunchai.com/', src: 'https://superlaunchai.com/badge.svg', alt: 'Curated on SuperLaunch AI' },
-  { name: 'NavFolders', href: 'https://navfolders.com', src: 'https://navfolders.com/badge/nav_light.svg', alt: 'NavFolders' },
-  { name: 'ToolDirs', href: 'https://tooldirs.com', src: 'https://tooldirs.com/badge/badge_light.svg', alt: 'Featured on ToolDirs' },
-  { name: 'FreeAI', href: 'https://www.freeai.run', src: 'https://www.freeai.run/badge/badge_light.svg', alt: 'Featured on FreeAI' },
-  { name: 'ShowMeBestAI', href: 'https://showmebest.ai', src: 'https://showmebest.ai/badge/feature-badge-white.webp', alt: 'Featured on ShowMeBestAI' },
-  { name: 'First Look', href: 'https://firstlook.tools', src: 'https://firstlook.tools/badge/badge_light.svg', alt: 'Featured on First Look' },
-  { name: 'AIBoom', href: 'https://aiboom.tools', src: 'https://aiboom.tools/badge/badge_light.svg', alt: 'Featured on AIBoom.Tools' },
-  { name: 'AITroveX', href: 'https://aitrovex.com', src: 'https://aitrovex.com/badge-listed-light.svg', alt: 'Listed on AITroveX', autoWidth: true },
-  { name: 'DANG', href: 'https://dang.ai', src: 'https://assets.dang.ai/badges/dang-verified-light.png', alt: 'Verified on DANG!', rel: 'dofollow noopener' },
-  { name: 'ufind', href: 'https://ufind.best/products/musicallydown-free-tiktok-downloader', src: 'https://ufind.best/badges/ufind-best-badge-light.svg', alt: 'Featured on ufind.best', width: 136 },
-  { name: 'OpenHunts', href: 'https://openhunts.com', src: 'https://cdn.openhunts.com/badges/club.webp', alt: 'OpenHunts Club Member', title: 'OpenHunts Club' },
-  { name: 'Xinquji', href: 'https://xinquji.com', src: 'https://xinquji.com/badge?lang=en', alt: 'Featured on Xinquji.com' },
-  { name: 'Twelve Tools', href: 'https://twelve.tools', src: 'https://twelve.tools/badge0-white.svg', alt: 'Featured on Twelve Tools' },
-  { name: 'SaaSBison', href: 'https://saasbison.com', src: 'https://saasbison.com/badge.png', alt: 'Featured on SaaSBison', rel: 'dofollow' },
-  { name: 'Mydentify', href: 'https://mydentify.com/', src: 'https://mydentify.com/badges/listed-on-mydentify.svg', alt: 'Listed on Mydentify' },
-  { name: 'SubmitMySaas', href: 'https://submitmysaas.com', src: 'https://submitmysaas.com/featured-badge.png', alt: 'Featured on SubmitMySaas', autoWidth: true },
-  { name: 'ToolRoots', href: 'https://toolroots.com/p/tiktokio', src: 'https://toolroots.com/badge.svg', alt: 'Featured on ToolRoots', title: 'Featured on ToolRoots' }, // verify slug
-  { name: 'LaunchIgniter', href: 'https://launchigniter.com/product/tiktokio?ref=badge-tiktokio', src: 'https://launchigniter.com/api/badge/tiktokio?theme=light', alt: 'Featured on LaunchIgniter' }, // verify slug
-  { name: 'SaaSGrow', href: 'https://saasgrow.app?ref=musicaldown.se', src: 'https://saasgrow.app/api/badge?type=verified&style=light', alt: 'MusicallyDown on SaaSGrow' },
-  { name: 'StartupTrusted', href: 'https://startuptrusted.com?ref=musicaldown.se', src: 'https://startuptrusted.com/api/badge?type=verified&style=light', alt: 'MusicallyDown on StartupTrusted' },
-  { name: 'Launch Streak', href: 'https://launchstreak.dev/productivity/musicallydown', src: 'https://launchstreak.dev/badge/launch-streak-badge-light.svg', alt: 'Launched on Launch Streak' },
+const langLinks = getAlternateLocales(Astro.url.pathname);
+
+const intentLabels = getIntentLabels(lang);
+
+// Footer navigation
+const footerColumns = [
+  {
+    title: t('footer.product'),
+    links: [
+      { label: t('nav.home'), href: getLocalizedPath(lang, '/') },
+      { label: t('nav.mp3'), href: getLocalizedPath(lang, '/tiktok-mp3') },
+      { label: intentLabels['tiktok-video-downloader-hd'], href: getLocalizedPath(lang, '/tiktok-video-downloader-hd') },
+      { label: intentLabels['tiktok-no-watermark'], href: getLocalizedPath(lang, '/tiktok-no-watermark') },
+      { label: intentLabels['tiktok-sound-downloader'], href: getLocalizedPath(lang, '/tiktok-sound-downloader') },
+      { label: t('nav.stories'), href: getLocalizedPath(lang, '/download-tiktok-stories') },
+      { label: intentLabels['tiktok-slideshow-downloader'], href: getLocalizedPath(lang, '/tiktok-slideshow-downloader') },
+    ],
+  },
+  {
+    title: t('footer.resources'),
+    links: [
+      { label: t('nav.blog'), href: getLocalizedPath(lang, '/blog') },
+      { label: intentLabels['musically-down'], href: getLocalizedPath(lang, '/musically-down') },
+      { label: intentLabels['download-tiktok-iphone'], href: getLocalizedPath(lang, '/download-tiktok-iphone') },
+      { label: intentLabels['download-tiktok-android'], href: getLocalizedPath(lang, '/download-tiktok-android') },
+      { label: t('nav.about'), href: getLocalizedPath(lang, '/about') },
+      { label: t('nav.x'), href: 'https://t.co/dPzLhVgA0S' },
+    ],
+  },
+  {
+    title: t('footer.company'),
+    links: [
+      { label: t('nav.contact'), href: getLocalizedPath(lang, '/contact') },
+      { label: t('footer.privacyPolicy'), href: getLocalizedPath(lang, '/privacy') },
+      { label: t('footer.termsOfService'), href: getLocalizedPath(lang, '/terms') },
+      { label: legalLabels[lang].dmca, href: getLocalizedPath(lang, '/dmca') },
+      { label: legalLabels[lang].disclaimer, href: getLocalizedPath(lang, '/disclaimer') },
+    ],
+  },
 ];
 
-// Two identical groups => seamless -50% loop
-const groups = [false, true]; // second group is the hidden duplicate
-
-// Keep scroll speed roughly constant no matter how many badges there are
-const duration = `${badges.length * 3}s`;
 ---
 
-<div class="mt-12 border-t border-[var(--border)] pt-8">
-  <h3 class="mb-6 text-center text-sm font-semibold text-[var(--text-primary)]">
-    {title}
-  </h3>
+<footer class="border-t border-[var(--border)] bg-white dark:bg-gray-950">
 
-  <div
-    class="badge-carousel"
-    role="region"
-    aria-label={ariaLabel}
-    style={`--badge-duration: ${duration}`}
-  >
-    <div class="badge-carousel-track">
-      {groups.map((isClone) => (
-        <ul
-          class="badge-carousel-group"
-          role="list"
-          aria-hidden={isClone ? 'true' : undefined}
+  <div class="mx-auto max-w-7xl px-6 py-12 md:py-16">
+
+    <!-- Main footer -->
+    <div class="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
+
+      <!-- Brand -->
+      <div class="col-span-2 md:col-span-1">
+        <a
+          href={getLocalizedPath(lang, '/')}
+          class="inline-flex items-center font-display text-xl font-bold tracking-tight"
+          aria-label="MusicallyDown homepage"
         >
-          {badges.map((b) => (
-            <li>
-              <a
-                href={b.href}
-                target="_blank"
-                rel={b.rel ?? 'noopener noreferrer'}
-                title={b.title}
-                tabindex={isClone ? -1 : undefined}
-              >
-                <img
-                  src={b.src}
-                  alt={isClone ? '' : b.alt}
-                  width={b.width ?? 120}
-                  height={36}
-                  loading="lazy"
-                  style={
-                    b.autoWidth
-                      ? 'height:36px;width:auto;'
-                      : b.width
-                        ? `width:${b.width}px;`
-                        : undefined
-                  }
-                />
-              </a>
-            </li>
-          ))}
-        </ul>
+          Musically<span class="text-[var(--color-red-600)]">Down</span>
+        </a>
+
+        <p class="mt-3 max-w-xs text-sm leading-6 text-[var(--text-tertiary)]">
+          Download TikTok videos in MP4 and MP3 without watermark.
+          Fast, simple and free.
+        </p>
+      </div>
+
+      <!-- Navigation columns -->
+      {footerColumns.map((column) => (
+        <div>
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">
+            {column.title}
+          </h3>
+
+          <ul class="mt-4 space-y-3">
+            {column.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="text-sm text-[var(--text-tertiary)] transition-colors hover:text-[var(--text-primary)]"
+                  {...(link.href.startsWith('http') && {
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                  })}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
+
     </div>
+
+    <!-- Directory badges - Infinite RTL Carousel (separate component) -->
+    <DirectoryBadges title="Featured on" />
+
+    <!-- Bottom bar -->
+    <div class="mt-10 flex flex-col items-center justify-between gap-5 border-t border-[var(--border)] pt-8 text-sm text-[var(--text-tertiary)] md:flex-row">
+
+      <!-- Copyright -->
+      <div class="flex flex-col items-center gap-4 md:flex-row md:gap-6">
+
+        <p>
+          &copy; {currentYear}
+          <span set:html={t('footer.copyright')} />
+        </p>
+
+        <!-- Language navigation -->
+        <nav aria-label={t('footer.languages')}>
+          <ul class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            {langLinks.map(({ lang: locale, href }) => (
+              <li>
+                <a
+                  href={href}
+                  lang={locale}
+                  hreflang={locale}
+                  data-lang-link={locale}
+                  class:list={[
+                    'transition-colors hover:text-[var(--text-primary)]',
+                    locale === lang && 'font-semibold text-[var(--text-primary)]',
+                  ]}
+                  aria-current={locale === lang ? 'page' : undefined}
+                >
+                  {languages[locale]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+      </div>
+
+    </div>
+
   </div>
-</div>
+</footer>
 
-<!-- Keyframes are global so Astro's style scoping can never break the animation name -->
-<style is:global>
-  @keyframes badge-scroll {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(-50%, 0, 0); }
-  }
-</style>
+<!-- Language preference script -->
+<script>
+  // Remember the visitor's explicit language selection
+  document.querySelectorAll<HTMLAnchorElement>('a[data-lang-link]').forEach((anchor) => {
+    anchor.addEventListener('click', () => {
+      const selectedLanguage = anchor.dataset.langLink;
 
-<style>
-  .badge-carousel {
-    display: block;
-    position: relative;
-    width: 100%;
-    max-width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-
-  .badge-carousel-track {
-    display: flex;
-    flex-wrap: nowrap;
-    width: max-content;
-    max-width: none;
-    animation: badge-scroll var(--badge-duration, 100s) linear infinite !important;
-    animation-play-state: running;
-    transform: translate3d(0, 0, 0);
-    will-change: transform;
-  }
-
-  .badge-carousel-group {
-    display: flex;
-    flex: 0 0 auto;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 32px;
-    padding: 0 32px 0 0;
-    margin: 0;
-    list-style: none;
-  }
-
-  .badge-carousel-group li {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .badge-carousel-group a {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.2s ease;
-  }
-
-  .badge-carousel-group a:hover {
-    opacity: 0.7;
-  }
-
-  .badge-carousel-group img {
-    display: block;
-    flex: 0 0 auto;
-    width: 120px;
-    height: 36px;
-    object-fit: contain;
-  }
-
-  /* Pause only while the visitor interacts with the carousel */
-  .badge-carousel:hover .badge-carousel-track,
-  .badge-carousel:focus-within .badge-carousel-track {
-    animation-play-state: paused !important;
-  }
-
-  @media (max-width: 640px) {
-    .badge-carousel-group {
-      gap: 24px;
-      padding-right: 24px;
-    }
-
-    .badge-carousel-group img {
-      width: 110px;
-      height: 34px;
-    }
-
-    .badge-carousel-track {
-      animation-duration: calc(var(--badge-duration, 100s) * 0.85) !important;
-    }
-  }
-</style>
+      if (selectedLanguage) {
+        document.cookie =
+          `user-locale=${selectedLanguage}; path=/; max-age=31536000; SameSite=Lax`;
+      }
+    });
+  });
+</script>
