@@ -23,7 +23,7 @@ interface Props {
 }
 
 
-
+const { title = 'Featured on', ariaLabel = 'MusicallyDown directory listings' } = Astro.props;
 const badges: Badge[] = [
   { name: 'CircleSaaS', href: 'https://circlesaasboard.com/startup/musicaldown-a1402d', src: 'https://circlesaasboard.com/badge.svg', alt: 'MusicallyDown featured on CircleSaaS' },
   { name: 'Forg', href: 'https://forg.to/projects/musicallydown-7d626823', src: 'https://forg.to/api/badges/shipped/musicallydown-7d626823?theme=dark&shape=rounded', alt: 'MusicallyDown shipped on Forg' },
